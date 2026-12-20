@@ -1,0 +1,128 @@
+#!/usr/bin/env python3
+"""
+Build and optionally install the Nioh 3 SkillCapacityMultiplier DLL plugin.
+Uses the locally installed MSVC x64 toolchain (Visual Studio BuildTools).
+"""
+
+import argparse
+import glob
+import os
+import shutil
+import subprocess
+import sys
+import zipfile
+
+DEFAULT_GAME_DIR = r"D:\SteamLibrary\steamapps\common\Nioh3"
+PLUGIN_NAME = "SkillCapacityMultiplier"
+PLUGIN_VERSION = "1.0.0"
+
+
+def find_vcvars64() -> str:
+    patterns = [
+        r"C:\Program Files\Microsoft Visual Studio\*\*\VC\Auxiliary\Build\vcvars64.bat",
+        r"C:\Program Files (x86)\Microsoft Visual Studio\*\*\VC\Auxiliary\Build\vcvars64.bat",
+    ]
+    found = []
+    for pat in patterns:
+        found.extend(glob.glob(pat))
+    if not found:
+        raise FileNotFoundError("Could not find vcvars64.bat in Visual Studio installation.")
+    found.sort(reverse=True)
+    return found[0]
+
+
+def load_msvc_env(vcvars: str) -> dict[str, str]:
+    out = subprocess.check_output(
+        f'call "{vcvars}" >nul && set',
+        shell=True,
+        text=True,
+        encoding="mbcs",
+        errors="replace",
+    )
+    env = {}
+    for line in out.splitlines():
+        if "=" in line:
+            k, v = line.split("=", 1)
+            env[k] = v
+    return env
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Build Nioh 3 SkillCapacityMultiplier plugin")
+    parser.add_argument("--game-dir", default=DEFAULT_GAME_DIR, help="Nioh 3 game root directory")
+    parser.add_argument("--install", action="store_true", help="Copy built DLL/INI into <game-dir>/plugins/")
+    parser.add_argument("--overwrite-ini", action="store_true", help="Overwrite existing INI when installing")
+    args = parser.parse_args()
+
+    mod_dir = os.path.dirname(os.path.abspath(__file__))
+    repo_root = os.path.dirname(mod_dir)
+    src_cpp = os.path.join(mod_dir, "src", "dllmain.cpp")
+    ini_src = os.path.join(mod_dir, f"{PLUGIN_NAME}.ini")
+    build_dir = os.path.join(mod_dir, "build")
+    out_root = os.path.join(repo_root, "output")
+    os.makedirs(build_dir, exist_ok=True)
+    os.makedirs(out_root, exist_ok=True)
+
+    dll_out = os.path.join(build_dir, f"{PLUGIN_NAME}.dll")
+    vcvars = find_vcvars64()
+    print(f"Using MSVC environment: {vcvars}")
+    msvc_env = load_msvc_env(vcvars)
+    msvc_path = msvc_env.get("Path") or msvc_env.get("PATH") or ""
+    cl_exe = shutil.which("cl.exe", path=msvc_path)
+    if not cl_exe:
+        raise FileNotFoundError("cl.exe not found in MSVC PATH after running vcvars64.bat")
+
+    cl_args = [
+        cl_exe,
+        "/nologo",
+        "/utf-8",
+        "/D_CRT_SECURE_NO_WARNINGS",
+        "/O2",
+        "/MT",
+        "/std:c++20",
+        "/EHsc",
+        "/W4",
+        "/LD",
+        f"/Fo{build_dir}\\",
+        f"/Fe{dll_out}",
+        src_cpp,
+        "/link",
+        "/OPT:REF",
+        "/OPT:ICF",
+    ]
+    res = subprocess.run(cl_args, cwd=mod_dir, env=msvc_env)
+    if res.returncode != 0:
+        print("[ERROR] Compilation failed.", file=sys.stderr)
+        return res.returncode
+
+    if not os.path.isfile(dll_out):
+        print(f"[ERROR] Output DLL missing: {dll_out}", file=sys.stderr)
+        return 1
+
+    print(f"[OK] Built: {dll_out} ({os.path.getsize(dll_out)} bytes)")
+
+    # Package zip (plugins/ layout, ready for Vortex or manual extract)
+    zip_path = os.path.join(out_root, f"{PLUGIN_NAME}-{PLUGIN_VERSION}.zip")
+    with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED) as zf:
+        zf.write(dll_out, arcname=os.path.join("plugins", f"{PLUGIN_NAME}.dll"))
+        zf.write(ini_src, arcname=os.path.join("plugins", f"{PLUGIN_NAME}.ini"))
+    print(f"[OK] Packaged zip: {zip_path}")
+
+    if args.install:
+        plugins_dir = os.path.join(args.game_dir, "plugins")
+        os.makedirs(plugins_dir, exist_ok=True)
+        dst_dll = os.path.join(plugins_dir, f"{PLUGIN_NAME}.dll")
+        dst_ini = os.path.join(plugins_dir, f"{PLUGIN_NAME}.ini")
+        shutil.copy2(dll_out, dst_dll)
+        print(f"[OK] Installed DLL: {dst_dll}")
+        if args.overwrite_ini or not os.path.exists(dst_ini):
+            shutil.copy2(ini_src, dst_ini)
+            print(f"[OK] Installed INI: {dst_ini}")
+        else:
+            print(f"[INFO] Kept existing INI: {dst_ini} (use --overwrite-ini to replace)")
+
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

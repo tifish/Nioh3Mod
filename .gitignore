@@ -1,0 +1,12 @@
+# Python
+__pycache__/
+*.py[cod]
+
+# Build artifacts & extracted game assets
+output/
+SkillCapacityMultiplier/build/
+*.obj
+*.lib
+*.exp
+*.pdb
+*.log
