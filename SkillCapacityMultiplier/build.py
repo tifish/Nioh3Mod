@@ -12,9 +12,23 @@ import subprocess
 import sys
 import zipfile
 
-DEFAULT_GAME_DIR = r"D:\SteamLibrary\steamapps\common\Nioh3"
 PLUGIN_NAME = "SkillCapacityMultiplier"
 PLUGIN_VERSION = "1.0.0"
+
+
+def detect_default_game_dir() -> str:
+    env_dir = os.environ.get("NIOH3_DIR")
+    if env_dir:
+        return env_dir
+    candidates = [
+        r"C:\Program Files (x86)\Steam\steamapps\common\Nioh3",
+        r"D:\SteamLibrary\steamapps\common\Nioh3",
+        r"E:\SteamLibrary\steamapps\common\Nioh3",
+    ]
+    for path in candidates:
+        if os.path.isdir(path):
+            return path
+    return candidates[0]
 
 
 def find_vcvars64() -> str:
@@ -49,7 +63,11 @@ def load_msvc_env(vcvars: str) -> dict[str, str]:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Build Nioh 3 SkillCapacityMultiplier plugin")
-    parser.add_argument("--game-dir", default=DEFAULT_GAME_DIR, help="Nioh 3 game root directory")
+    parser.add_argument(
+        "--game-dir",
+        default=detect_default_game_dir(),
+        help="Nioh 3 game root directory (or set NIOH3_DIR)",
+    )
     parser.add_argument("--install", action="store_true", help="Copy built DLL/INI into <game-dir>/plugins/")
     parser.add_argument("--overwrite-ini", action="store_true", help="Overwrite existing INI when installing")
     args = parser.parse_args()

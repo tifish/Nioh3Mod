@@ -16,8 +16,22 @@ import sys
 import zipfile
 import zlib
 
-DEFAULT_GAME_DIR = r"D:\SteamLibrary\steamapps\common\Nioh3"
 MOD_NAME = "SamuraiNinjaMovement"
+
+
+def detect_default_game_dir() -> str:
+    env_dir = os.environ.get("NIOH3_DIR")
+    if env_dir:
+        return env_dir
+    candidates = [
+        r"C:\Program Files (x86)\Steam\steamapps\common\Nioh3",
+        r"D:\SteamLibrary\steamapps\common\Nioh3",
+        r"E:\SteamLibrary\steamapps\common\Nioh3",
+    ]
+    for path in candidates:
+        if os.path.isdir(path):
+            return path
+    return candidates[0]
 
 # Mapping: (target_samurai_ktid, source_ninja_ktid, description, category)
 LOCOMOTION_SWAPS = [
@@ -144,7 +158,11 @@ def check_mod_conflicts(mods_dir: str, target_ktids: set[int], own_folder: str) 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Build Nioh 3 Samurai->Ninja movement mod")
-    parser.add_argument("--game-dir", default=DEFAULT_GAME_DIR, help="Path to Nioh3 Steam directory")
+    parser.add_argument(
+        "--game-dir",
+        default=detect_default_game_dir(),
+        help="Path to Nioh3 Steam directory (or set NIOH3_DIR)",
+    )
     parser.add_argument(
         "--out-dir",
         default=os.path.join(os.path.dirname(os.path.abspath(__file__)), "output"),
