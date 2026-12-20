@@ -74,6 +74,12 @@ Config g_cfg;
 FILETIME g_lastIniWriteTime{};
 std::atomic<uint64_t> g_lastReloadCheckTick{0};
 
+struct ScopedLastError {
+    DWORD saved;
+    ScopedLastError() : saved(GetLastError()) {}
+    ~ScopedLastError() { SetLastError(saved); }
+};
+
 using GetCapMaxFn = float(__fastcall*)(void* mgr, int category);
 GetCapMaxFn g_origGetCapMax = nullptr;
 
@@ -600,6 +606,11 @@ std::wstring GetSelfDirectory() {
 } // namespace
 
 extern "C" __declspec(dllexport) bool nioh3_plugin_initialize(const Nioh3PluginInitializeParam* param) {
+    // NIOH3-Plugin-Loader triggers plugin init inside a CreateMutexA("Nioh3_Mutex") hook.
+    // Preserve thread LastError so CreateDirectoryW / fopen(OPEN_ALWAYS) setting
+    // ERROR_ALREADY_EXISTS (183) does not trip the game's single-instance check.
+    ScopedLastError preserveLastError;
+
     std::wstring pluginsDir = (param && param->plugins_dir && *param->plugins_dir)
                                   ? Utf8ToWide(param->plugins_dir)
                                   : GetSelfDirectory();
@@ -720,6 +731,7 @@ extern "C" __declspec(dllexport) bool nioh3_plugin_initialize(const Nioh3PluginI
 }
 
 BOOL APIENTRY DllMain(HMODULE hModule, DWORD reason, LPVOID) {
+    ScopedLastError preserveLastError;
     if (reason == DLL_PROCESS_ATTACH) {
         g_selfModule = hModule;
         DisableThreadLibraryCalls(hModule);
