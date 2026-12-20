@@ -182,6 +182,9 @@ def check_mod_conflicts(mods_dir: str, target_ktids: set[int], own_folder: str) 
 
 
 def main() -> int:
+    mod_dir = os.path.dirname(os.path.abspath(__file__))
+    repo_root = os.path.dirname(mod_dir)
+
     parser = argparse.ArgumentParser(description="Build Nioh 3 Samurai->Ninja movement mod")
     parser.add_argument(
         "--game-dir",
@@ -190,7 +193,7 @@ def main() -> int:
     )
     parser.add_argument(
         "--out-dir",
-        default=os.path.join(os.path.dirname(os.path.abspath(__file__)), "output"),
+        default=os.path.join(repo_root, "output"),
         help="Output directory for generated mod files and zip",
     )
     parser.add_argument(
@@ -215,7 +218,6 @@ def main() -> int:
         print(f"[ERROR] root.rdb not found in {pkg_dir}", file=sys.stderr)
         return 1
 
-    repo_root = os.path.dirname(os.path.abspath(__file__))
     license_path = os.path.join(repo_root, "LICENSE")
 
     print(f"Reading RDB index from: {pkg_dir}")

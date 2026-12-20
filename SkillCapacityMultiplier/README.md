@@ -66,6 +66,10 @@ Launch the game and inspect `<Nioh3>\logs\SkillCapacityMultiplier.log`:
 SkillCapacityMultiplier initialized successfully.
 ```
 
+## Nexus Mods Publishing / Nexus 发布资料
+
+- [BBCode Description](nexus/DESCRIPTION_BBCODE.txt) · [Upload Checklist](nexus/UPLOAD_CHECKLIST.md)
+
 ## Credits / 致谢
 
 - [NIOH3-Plugin-Loader](https://www.nexusmods.com/nioh3/mods/49) by kassent.
