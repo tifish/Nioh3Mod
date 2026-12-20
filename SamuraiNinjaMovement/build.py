@@ -22,6 +22,7 @@ MOD_DISPLAY_NAME = "Samurai Ninja Movement"
 MOD_VERSION = "1.0.0"
 MOD_AUTHOR = "Tinyfish"
 GITHUB_URL = "https://github.com/tifish/Nioh3Mod"
+PICTURE_URL = "https://raw.githubusercontent.com/tifish/Nioh3Mod/main/SamuraiNinjaMovement/nexus/screenshot_sprint.png"
 VORTEX_CATEGORY_ID = "2"  # Miscellaneous (Nioh 3 Nexus/Vortex category ID)
 
 
@@ -38,6 +39,7 @@ def build_vortex_override_instructions(include_idle: bool) -> str:
         {"type": "attribute", "key": "source", "value": "website"},
         {"type": "attribute", "key": "url", "value": GITHUB_URL},
         {"type": "attribute", "key": "homepage", "value": GITHUB_URL},
+        {"type": "attribute", "key": "pictureUrl", "value": PICTURE_URL},
         {"type": "attribute", "key": "author", "value": MOD_AUTHOR},
         {"type": "attribute", "key": "uploader", "value": MOD_AUTHOR},
         {

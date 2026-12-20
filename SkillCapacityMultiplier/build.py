@@ -18,6 +18,7 @@ PLUGIN_DISPLAY_NAME = "Skill Capacity Multiplier"
 PLUGIN_VERSION = "1.0.0"
 PLUGIN_AUTHOR = "Tinyfish"
 GITHUB_URL = "https://github.com/tifish/Nioh3Mod"
+PICTURE_URL = "https://raw.githubusercontent.com/tifish/Nioh3Mod/main/SkillCapacityMultiplier/nexus/screenshot_skills.png"
 VORTEX_CATEGORY_ID = "2"  # Miscellaneous (Nioh 3 Nexus/Vortex category ID)
 
 
@@ -31,6 +32,7 @@ def build_vortex_override_instructions() -> str:
         {"type": "attribute", "key": "source", "value": "website"},
         {"type": "attribute", "key": "url", "value": GITHUB_URL},
         {"type": "attribute", "key": "homepage", "value": GITHUB_URL},
+        {"type": "attribute", "key": "pictureUrl", "value": PICTURE_URL},
         {"type": "attribute", "key": "author", "value": PLUGIN_AUTHOR},
         {"type": "attribute", "key": "uploader", "value": PLUGIN_AUTHOR},
         {
