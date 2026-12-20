@@ -6,6 +6,7 @@ Uses the locally installed MSVC x64 toolchain (Visual Studio BuildTools).
 
 import argparse
 import glob
+import json
 import os
 import shutil
 import subprocess
@@ -13,8 +14,45 @@ import sys
 import zipfile
 
 PLUGIN_NAME = "SkillCapacityMultiplier"
+PLUGIN_DISPLAY_NAME = "Skill Capacity Multiplier"
 PLUGIN_VERSION = "1.0.0"
+PLUGIN_AUTHOR = "Tinyfish"
 GITHUB_URL = "https://github.com/tifish/Nioh3Mod"
+VORTEX_CATEGORY_ID = "2"  # Miscellaneous (Nioh 3 Nexus/Vortex category ID)
+
+
+def build_vortex_override_instructions() -> str:
+    instructions = [
+        {"type": "attribute", "key": "customFileName", "value": PLUGIN_DISPLAY_NAME},
+        {"type": "attribute", "key": "modName", "value": PLUGIN_DISPLAY_NAME},
+        {"type": "attribute", "key": "version", "value": PLUGIN_VERSION},
+        {"type": "attribute", "key": "modVersion", "value": PLUGIN_VERSION},
+        {"type": "attribute", "key": "category", "value": VORTEX_CATEGORY_ID},
+        {"type": "attribute", "key": "source", "value": "website"},
+        {"type": "attribute", "key": "url", "value": GITHUB_URL},
+        {"type": "attribute", "key": "homepage", "value": GITHUB_URL},
+        {"type": "attribute", "key": "author", "value": PLUGIN_AUTHOR},
+        {"type": "attribute", "key": "uploader", "value": PLUGIN_AUTHOR},
+        {
+            "type": "attribute",
+            "key": "shortDescription",
+            "value": (
+                "Runtime DLL plugin that scales Common / Samurai / Ninja skill capacity "
+                "limits (2.0x default, hot-reload INI). / 技能容量倍率插件（默认2.0倍，支持热重载）。"
+            ),
+        },
+        {
+            "type": "attribute",
+            "key": "description",
+            "value": (
+                "Runtime DLL plugin for Nioh 3 (NIOH3-Plugin-Loader) scaling Common / Samurai / Ninja "
+                "skill capacity limits with hot-reload INI support and zero save edits.\n"
+                "基于 NIOH3-Plugin-Loader 的《仁王3》技能容量倍率插件（默认 2.0 倍，支持热重载）。\n"
+                f"Source: {GITHUB_URL}"
+            ),
+        },
+    ]
+    return json.dumps(instructions, ensure_ascii=False, indent=2) + "\n"
 
 
 def build_readme_text() -> str:
@@ -96,6 +134,11 @@ def main() -> int:
     )
     parser.add_argument("--install", action="store_true", help="Copy built DLL/INI into <game-dir>/plugins/")
     parser.add_argument("--overwrite-ini", action="store_true", help="Overwrite existing INI when installing")
+    parser.add_argument(
+        "--for-nexus",
+        action="store_true",
+        help="Omit vortex_override_instructions.json so Nexus Mods API manages metadata/updates",
+    )
     args = parser.parse_args()
 
     mod_dir = os.path.dirname(os.path.abspath(__file__))
@@ -145,8 +188,9 @@ def main() -> int:
 
     print(f"[OK] Built: {dll_out} ({os.path.getsize(dll_out)} bytes)")
 
-    # Package zip (plugins/ layout + bilingual README.txt & LICENSE.txt, ready for Nexus / Vortex / manual extract)
-    zip_path = os.path.join(out_root, f"{PLUGIN_NAME}-{PLUGIN_VERSION}.zip")
+    # Package zip (plugins/ layout + bilingual README.txt & LICENSE.txt + Vortex metadata)
+    zip_suffix = "-Nexus" if args.for_nexus else ""
+    zip_path = os.path.join(out_root, f"{PLUGIN_NAME}-{PLUGIN_VERSION}{zip_suffix}.zip")
     license_path = os.path.join(repo_root, "LICENSE")
     with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED) as zf:
         zf.write(dll_out, arcname=os.path.join("plugins", f"{PLUGIN_NAME}.dll"))
@@ -154,6 +198,8 @@ def main() -> int:
         zf.writestr("README.txt", build_readme_text())
         if os.path.isfile(license_path):
             zf.write(license_path, arcname="LICENSE.txt")
+        if not args.for_nexus:
+            zf.writestr("vortex_override_instructions.json", build_vortex_override_instructions())
     print(f"[OK] Packaged zip: {zip_path}")
 
     if args.install:

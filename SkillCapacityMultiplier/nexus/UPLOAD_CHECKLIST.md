@@ -3,7 +3,7 @@
 ## Page Metadata / 页面基础信息
 
 - **Mod Name**: `Skill Capacity Multiplier`
-- **Category**: `Gameplay` (or `Cheats and God items`)
+- **Category**: `Miscellaneous` *(current Nioh 3 Nexus category `2`; use `Gameplay` if added later)*
 - **Version**: `1.0.0`
 - **Language**: `English` (bilingual EN/ZH content in description)
 - **Summary** *(<= 250 chars)*:
@@ -16,7 +16,7 @@
 
 ## Files / 上传文件
 
-- **Main File**: `output/SkillCapacityMultiplier-1.0.0.zip`
+- **Main File**: `output/SkillCapacityMultiplier-1.0.0-Nexus.zip` *(build with `python SkillCapacityMultiplier/build.py --for-nexus` so Nexus API manages `source: nexus` & update checks; local/GitHub package `SkillCapacityMultiplier-1.0.0.zip` embeds `vortex_override_instructions.json`)*
   - **File Name**: `Skill Capacity Multiplier`
   - **Version**: `1.0.0`
   - **File Description**:

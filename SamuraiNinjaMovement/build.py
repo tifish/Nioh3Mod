@@ -9,6 +9,7 @@ Samurai locomotion KTIDs.
 
 import argparse
 import hashlib
+import json
 import os
 import shutil
 import struct
@@ -17,8 +18,47 @@ import zipfile
 import zlib
 
 MOD_NAME = "SamuraiNinjaMovement"
+MOD_DISPLAY_NAME = "Samurai Ninja Movement"
 MOD_VERSION = "1.0.0"
+MOD_AUTHOR = "Tinyfish"
 GITHUB_URL = "https://github.com/tifish/Nioh3Mod"
+VORTEX_CATEGORY_ID = "2"  # Miscellaneous (Nioh 3 Nexus/Vortex category ID)
+
+
+def build_vortex_override_instructions(include_idle: bool) -> str:
+    variant = "With Standing Idle" if include_idle else "Movement Only"
+    display = f"{MOD_DISPLAY_NAME} ({variant})" if include_idle else MOD_DISPLAY_NAME
+    instructions = [
+        {"type": "attribute", "key": "customFileName", "value": display},
+        {"type": "attribute", "key": "modName", "value": MOD_DISPLAY_NAME},
+        {"type": "attribute", "key": "version", "value": MOD_VERSION},
+        {"type": "attribute", "key": "modVersion", "value": MOD_VERSION},
+        {"type": "attribute", "key": "variant", "value": variant},
+        {"type": "attribute", "key": "category", "value": VORTEX_CATEGORY_ID},
+        {"type": "attribute", "key": "source", "value": "website"},
+        {"type": "attribute", "key": "url", "value": GITHUB_URL},
+        {"type": "attribute", "key": "homepage", "value": GITHUB_URL},
+        {"type": "attribute", "key": "author", "value": MOD_AUTHOR},
+        {"type": "attribute", "key": "uploader", "value": MOD_AUTHOR},
+        {
+            "type": "attribute",
+            "key": "shortDescription",
+            "value": (
+                "Replaces Samurai sheathed walk/run/dash/sprint animations with Ninja animations "
+                "(LooseFileLoader). / 将武士收刀移动动作替换为忍者动作。"
+            ),
+        },
+        {
+            "type": "attribute",
+            "key": "description",
+            "value": (
+                f"Samurai Ninja Movement ({variant}) for Nioh 3 via LooseFileLoader.\n"
+                "通过 LooseFileLoader 将武士收刀走路、跑步、冲刺动作替换为忍者动作。\n"
+                f"Source: {GITHUB_URL}"
+            ),
+        },
+    ]
+    return json.dumps(instructions, ensure_ascii=False, indent=2) + "\n"
 
 
 def build_readme_text(include_idle: bool) -> str:
@@ -211,6 +251,11 @@ def main() -> int:
         action="store_true",
         help="Copy built mod directly into <game-dir>/mods/SamuraiNinjaMovement/",
     )
+    parser.add_argument(
+        "--for-nexus",
+        action="store_true",
+        help="Omit vortex_override_instructions.json so Nexus Mods API manages metadata/updates",
+    )
     args = parser.parse_args()
 
     pkg_dir = os.path.join(args.game_dir, "package")
@@ -255,14 +300,20 @@ def main() -> int:
 
         readme_txt = build_readme_text(include_idle)
         suffix = "-WithIdle" if include_idle else ""
-        # Release zip for Nexus Mods / Vortex / manual extract (mods/<MOD_NAME>/*.g1a)
-        release_zip = os.path.join(args.out_dir, f"{MOD_NAME}{suffix}-{MOD_VERSION}.zip")
+        nexus_suffix = "-Nexus" if args.for_nexus else ""
+        # Release zip for Vortex / manual extract (mods/<MOD_NAME>/*.g1a)
+        release_zip = os.path.join(args.out_dir, f"{MOD_NAME}{suffix}-{MOD_VERSION}{nexus_suffix}.zip")
         with zipfile.ZipFile(release_zip, "w", zipfile.ZIP_DEFLATED) as zf:
             for out_name, out_path in written:
                 zf.write(out_path, arcname=os.path.join("mods", MOD_NAME, out_name))
             zf.writestr("README.txt", readme_txt)
             if os.path.isfile(license_path):
                 zf.write(license_path, arcname="LICENSE.txt")
+            if not args.for_nexus:
+                zf.writestr(
+                    "vortex_override_instructions.json",
+                    build_vortex_override_instructions(include_idle),
+                )
         print(f"Packaged Nexus/Vortex zip: {release_zip}")
 
         # LooseFileLoader-ready zip archive (for Nioh3ModManager)

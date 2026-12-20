@@ -3,7 +3,7 @@
 ## Page Metadata / 页面基础信息
 
 - **Mod Name**: `Samurai Ninja Movement`
-- **Category**: `Animation`
+- **Category**: `Miscellaneous` *(current Nioh 3 Nexus category `2`; use `Animation` if added later)*
 - **Version**: `1.0.0`
 - **Language**: `English` (bilingual EN/ZH content in description)
 - **Summary** *(<= 250 chars)*:
@@ -17,12 +17,12 @@
 
 ## Files / 上传文件
 
-1. **Main File**: `output/SamuraiNinjaMovement-1.0.0.zip`
+1. **Main File**: `output/SamuraiNinjaMovement-1.0.0-Nexus.zip` *(build with `python SamuraiNinjaMovement/build.py --package-all --for-nexus` so Nexus API manages `source: nexus` & update checks; local/GitHub packages embed `vortex_override_instructions.json`)*
    - **File Name**: `Samurai Ninja Movement (Movement Only)`
    - **Version**: `1.0.0`
    - **File Description**:
      > Replaces Samurai sheathed walk, run, dash, and sprint with Ninja animations (male & female). Vortex & manual install ready. / 仅替换武士收刀走路、跑步、冲刺动作（男女全覆盖，支持 Vortex 与手动安装）。
-2. **Optional File**: `output/SamuraiNinjaMovement-WithIdle-1.0.0.zip`
+2. **Optional File**: `output/SamuraiNinjaMovement-WithIdle-1.0.0-Nexus.zip`
    - **File Name**: `Samurai Ninja Movement (With Standing Idle)`
    - **Version**: `1.0.0`
    - **File Description**:
