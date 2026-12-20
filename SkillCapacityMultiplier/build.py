@@ -14,6 +14,32 @@ import zipfile
 
 PLUGIN_NAME = "SkillCapacityMultiplier"
 PLUGIN_VERSION = "1.0.0"
+GITHUB_URL = "https://github.com/tifish/Nioh3Mod"
+
+
+def build_readme_text() -> str:
+    return (
+        f"SkillCapacityMultiplier v{PLUGIN_VERSION}\n"
+        f"Source / 源码: {GITHUB_URL}\n"
+        "\n"
+        "[English]\n"
+        "Scales Common / Samurai / Ninja skill capacity limits at runtime (1.5x by default).\n"
+        "Requirements: DLL Plugin Loader (Nexus #49).\n"
+        "Install (Vortex): Install this archive directly and deploy.\n"
+        "Install (Manual): Extract plugins\\SkillCapacityMultiplier.dll and .ini into <Nioh3>\\plugins\\.\n"
+        "Config: Edit plugins\\SkillCapacityMultiplier.ini (hot-reload supported).\n"
+        "Log: <Nioh3>\\logs\\SkillCapacityMultiplier.log\n"
+        "Uninstall: Delete both files from <Nioh3>\\plugins\\.\n"
+        "\n"
+        "[简体中文]\n"
+        "在运行时按倍率动态放大共通 / 武士 / 忍者技能容量上限（默认 1.5 倍）。\n"
+        "前置依赖：DLL Plugin Loader（Nexus #49）。\n"
+        "安装（Vortex）：直接导入本压缩包并部署即可。\n"
+        "安装（手动）：将 plugins\\SkillCapacityMultiplier.dll 与 .ini 解压至 <Nioh3>\\plugins\\。\n"
+        "配置：编辑 plugins\\SkillCapacityMultiplier.ini（支持游戏运行中热重载）。\n"
+        "日志：<Nioh3>\\logs\\SkillCapacityMultiplier.log\n"
+        "卸载：删除 <Nioh3>\\plugins\\ 下的上述两个文件即可。\n"
+    )
 
 
 def detect_default_game_dir() -> str:
@@ -119,11 +145,15 @@ def main() -> int:
 
     print(f"[OK] Built: {dll_out} ({os.path.getsize(dll_out)} bytes)")
 
-    # Package zip (plugins/ layout, ready for Vortex or manual extract)
+    # Package zip (plugins/ layout + bilingual README.txt & LICENSE.txt, ready for Nexus / Vortex / manual extract)
     zip_path = os.path.join(out_root, f"{PLUGIN_NAME}-{PLUGIN_VERSION}.zip")
+    license_path = os.path.join(repo_root, "LICENSE")
     with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED) as zf:
         zf.write(dll_out, arcname=os.path.join("plugins", f"{PLUGIN_NAME}.dll"))
         zf.write(ini_src, arcname=os.path.join("plugins", f"{PLUGIN_NAME}.ini"))
+        zf.writestr("README.txt", build_readme_text())
+        if os.path.isfile(license_path):
+            zf.write(license_path, arcname="LICENSE.txt")
     print(f"[OK] Packaged zip: {zip_path}")
 
     if args.install:

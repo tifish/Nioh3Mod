@@ -1,0 +1,55 @@
+[size=5][b]Skill Capacity Multiplier / 技能容量倍率插件[/b][/size]
+
+A lightweight runtime DLL plugin for [b]Nioh 3[/b] that scales [b]Common / Samurai / Ninja[/b] skill capacity limits by any configurable multiplier ([b]1.5x[/b] by default), with hot-reload INI support and zero save-file modification.
+基于 NIOH3-Plugin-Loader 的《仁王3》轻量级运行时 DLL 插件，可自由放大神社「管理技能」中的[b]共通 / 武士 / 忍者[/b]技能容量上限（默认 [b]1.5 倍[/b]），支持运行中热重载，不改存档与原包。
+
+[size=4][b]Features / 功能特点[/b][/size]
+[list]
+[*][b]Flexible Multiplier / 自由配置倍率[/b]: Default [code]1.5x[/code]; supports decimals ([code]0.1[/code] ~ [code]100.0[/code]) globally or independently for Common, Samurai, and Ninja skills. / 默认 1.5 倍，支持全局或分别配置共通、武士、忍者倍率。
+[*][b]Full UI & Gameplay Sync / 全场景同步[/b]: Hooks all 4 capacity calculation sites via unique AOB signatures (Skill Management header, equip/unequip validation, status screen, preset preview, auto-equip). / 通过唯一特征码 Hook 全部 4 处容量计算点，涵盖装备校验、管理技能界面、状态页、套装预览与自动装备。
+[*][b]Hot Reload / 运行中热重载[/b]: Edit [code]SkillCapacityMultiplier.ini[/code] while the game is running and reopen the Skill Management menu to apply immediately. / 游戏运行中修改 .ini 后重新打开技能管理界面即刻生效。
+[*][b]Save-Safe / 存档安全[/b]: Runtime return-value adjustment only. Removing the DLL restores vanilla capacity immediately. / 仅修改运行时返回值，卸载即可恢复原版容量。
+[*][b]Open Source / 完全开源[/b]: Full C++ source code (MIT License) is publicly available on GitHub for transparency and security review. / 完整 C++ 源码已以 MIT 协议公开于 GitHub。
+[/list]
+
+[size=4][b]Requirements / 前置依赖[/b][/size]
+[list]
+[*][url=https://www.nexusmods.com/nioh3/mods/49]DLL Plugin Loader (NIOH3-Plugin-Loader)[/url]
+[/list]
+
+[size=4][b]Installation / 安装方法[/b][/size]
+[list]
+[*][b]Vortex (Recommended / 推荐)[/b]: Click [b]Mod Manager Download[/b] and deploy (auto-detected as [code]Plugin Mod[/code]). / 点击 Mod Manager Download 安装并部署即可。
+[*][b]Manual / 手动安装[/b]: Extract [code]plugins/SkillCapacityMultiplier.dll[/code] and [code]plugins/SkillCapacityMultiplier.ini[/code] into [code]<Nioh3>\plugins\[/code]. / 将 plugins 文件夹中的 .dll 与 .ini 解压至游戏目录的 [code]plugins\[/code]。
+[*][b]Uninstall / 卸载[/b]: Disable in Vortex or delete both files from [code]<Nioh3>\plugins\[/code]. / 在 Vortex 中禁用，或删除上述两个文件。
+[/list]
+
+[size=4][b]Configuration / 配置说明 (SkillCapacityMultiplier.ini)[/b][/size]
+[code]
+[SkillCapacity]
+Multiplier=1.5          ; Global multiplier (0.1 ~ 100.0) / 全局倍率
+CommonMultiplier=0.0    ; Common override (<= 0 uses Multiplier) / 共通单独倍率
+SamuraiMultiplier=0.0   ; Samurai override (<= 0 uses Multiplier) / 武士单独倍率
+NinjaMultiplier=0.0     ; Ninja override (<= 0 uses Multiplier) / 忍者单独倍率
+Rounding=floor          ; floor (向下) | round (四舍五入) | ceil (向上)
+MultiplyPassiveBonus=0  ; 0 = scale base+collected then add +3 passive / 1 = scale +3 too
+HotReload=1             ; Auto-reload INI while running (1=on, 0=off) / 热重载
+EnableLog=1             ; Log to logs\SkillCapacityMultiplier.log / 输出日志
+[/code]
+
+[size=4][b]Compatibility & Scope / 兼容性与说明[/b][/size]
+[list]
+[*]Tested on Steam [b]v3.0.2.0[/b] (uses AOB signatures to survive minor patches). / 已在 Steam v3.0.2.0 验证，采用特征码定位以提升小版本兼容性。
+[*]Affects [b]Common / Samurai / Ninja[/b] skill capacities only (does not alter Onmyo or Soul Core capacities). / 仅作用于共通/武士/忍者技能容量（不影响阴阳术与魂核容量）。
+[*]Recommended for single-player or co-op with consenting friends. Always back up your save before modding. / 建议单机或与知情好友联机使用，使用前请备份存档。
+[/list]
+
+[size=4][b]Troubleshooting / 排查[/b][/size]
+Check [code]<Nioh3>\logs\SkillCapacityMultiplier.log[/code] after launching the game. All 4 hooks should report [code][OK][/code].
+启动游戏后查看 [code]<Nioh3>\logs\SkillCapacityMultiplier.log[/code]，确认 4 处 Hook 均显示 [code][OK][/code]。
+
+[size=4][b]Source Code & Credits / 源码与致谢[/b][/size]
+[list]
+[*]Source Code / 源码 (MIT): [url=https://github.com/tifish/Nioh3Mod]https://github.com/tifish/Nioh3Mod[/url]
+[*]Thanks to [b]kassent[/b] for [url=https://www.nexusmods.com/nioh3/mods/49]NIOH3-Plugin-Loader[/url].
+[/list]

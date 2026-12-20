@@ -17,6 +17,31 @@ import zipfile
 import zlib
 
 MOD_NAME = "SamuraiNinjaMovement"
+MOD_VERSION = "1.0.0"
+GITHUB_URL = "https://github.com/tifish/Nioh3Mod"
+
+
+def build_readme_text(include_idle: bool) -> str:
+    variant_en = "With Standing Idle" if include_idle else "Movement Only (Walk / Run / Dash / Sprint)"
+    variant_zh = "含待机站姿版" if include_idle else "仅移动动作版（走路 / 跑步 / 冲刺）"
+    return (
+        f"SamuraiNinjaMovement v{MOD_VERSION} ({variant_en} / {variant_zh})\n"
+        f"Source / 源码: {GITHUB_URL}\n"
+        "\n"
+        "[English]\n"
+        "Replaces Samurai sheathed locomotion animations with Ninja animations via LooseFileLoader.\n"
+        "Requirements: DLL Plugin Loader (Nexus #49) + Loose File Loader (Nexus #90).\n"
+        "Install (Vortex): Install this archive directly and deploy.\n"
+        "Install (Manual): Extract the 'mods' folder into your Nioh 3 game directory.\n"
+        "Uninstall: Remove <Nioh3>\\mods\\SamuraiNinjaMovement\\.\n"
+        "\n"
+        "[简体中文]\n"
+        "通过 LooseFileLoader 将武士收刀状态下的移动动作替换为忍者动作。\n"
+        "前置依赖：DLL Plugin Loader（Nexus #49）+ Loose File Loader（Nexus #90）。\n"
+        "安装（Vortex）：直接导入本压缩包并部署即可。\n"
+        "安装（手动）：将压缩包内的 mods 文件夹解压至《仁王3》游戏根目录。\n"
+        "卸载：删除 <Nioh3>\\mods\\SamuraiNinjaMovement\\ 即可。\n"
+    )
 
 
 def detect_default_game_dir() -> str:
@@ -174,6 +199,11 @@ def main() -> int:
         help="Also replace Samurai standing idle animations with Ninja idle animations",
     )
     parser.add_argument(
+        "--package-all",
+        action="store_true",
+        help="Build both release archives (Main + Optional WithIdle) in output/",
+    )
+    parser.add_argument(
         "--install",
         action="store_true",
         help="Copy built mod directly into <game-dir>/mods/SamuraiNinjaMovement/",
@@ -185,63 +215,81 @@ def main() -> int:
         print(f"[ERROR] root.rdb not found in {pkg_dir}", file=sys.stderr)
         return 1
 
-    swaps = list(LOCOMOTION_SWAPS)
-    if args.include_idle:
-        swaps.extend(IDLE_SWAPS)
+    repo_root = os.path.dirname(os.path.abspath(__file__))
+    license_path = os.path.join(repo_root, "LICENSE")
 
     print(f"Reading RDB index from: {pkg_dir}")
     rdb = RDBReader(pkg_dir)
 
-    mod_out_dir = os.path.join(args.out_dir, MOD_NAME)
-    if os.path.isdir(mod_out_dir):
-        shutil.rmtree(mod_out_dir)
-    os.makedirs(mod_out_dir, exist_ok=True)
+    def build_variant(include_idle: bool, install_this: bool) -> None:
+        swaps = list(LOCOMOTION_SWAPS)
+        if include_idle:
+            swaps.extend(IDLE_SWAPS)
 
-    written = []
-    for target_ktid, src_ktid, desc, _cat in swaps:
-        src_bytes = rdb.extract_asset(src_ktid)
-        tgt_bytes = rdb.extract_asset(target_ktid)
-        _, fps_s, fr_s, b_s = check_g2a(src_bytes, src_ktid)
-        _, fps_t, fr_t, b_t = check_g2a(tgt_bytes, target_ktid)
+        folder_name = f"{MOD_NAME}_WithIdle" if include_idle and args.package_all else MOD_NAME
+        mod_out_dir = os.path.join(args.out_dir, folder_name)
+        if os.path.isdir(mod_out_dir):
+            shutil.rmtree(mod_out_dir)
+        os.makedirs(mod_out_dir, exist_ok=True)
 
-        out_name = f"0x{target_ktid:08X}.g1a"
-        out_path = os.path.join(mod_out_dir, out_name)
-        with open(out_path, "wb") as f:
-            f.write(src_bytes)
+        written = []
+        for target_ktid, src_ktid, desc, _cat in swaps:
+            src_bytes = rdb.extract_asset(src_ktid)
+            tgt_bytes = rdb.extract_asset(target_ktid)
+            _, fps_s, fr_s, b_s = check_g2a(src_bytes, src_ktid)
+            _, fps_t, fr_t, b_t = check_g2a(tgt_bytes, target_ktid)
 
-        md5 = hashlib.md5(src_bytes).hexdigest()[:10]
-        print(
-            f"  [OK] {out_name} <- 0x{src_ktid:08X} | {desc} | "
-            f"orig({fr_t}f,{b_t}b) -> ninja({fr_s}f,{b_s}b, {len(src_bytes)}B, md5={md5})"
-        )
-        written.append((out_name, out_path))
+            out_name = f"0x{target_ktid:08X}.g1a"
+            out_path = os.path.join(mod_out_dir, out_name)
+            with open(out_path, "wb") as f:
+                f.write(src_bytes)
 
-    # Build LooseFileLoader-ready zip archive (for Nioh3ModManager)
-    zip_path = os.path.join(args.out_dir, f"{MOD_NAME}_LFL.zip")
-    with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED) as zf:
-        for out_name, out_path in written:
-            zf.write(out_path, arcname=os.path.join(MOD_NAME, out_name))
-    print(f"\nPackaged LFL zip: {zip_path}")
+            md5 = hashlib.md5(src_bytes).hexdigest()[:10]
+            print(
+                f"  [OK] {out_name} <- 0x{src_ktid:08X} | {desc} | "
+                f"orig({fr_t}f,{b_t}b) -> ninja({fr_s}f,{b_s}b, {len(src_bytes)}B, md5={md5})"
+            )
+            written.append((out_name, out_path))
 
-    # Build Vortex-ready zip archive (root-relative mods/<MOD_NAME>/*.g1a for direct Vortex deployment)
-    vortex_zip_path = os.path.join(args.out_dir, f"{MOD_NAME}_Vortex.zip")
-    with zipfile.ZipFile(vortex_zip_path, "w", zipfile.ZIP_DEFLATED) as zf:
-        for out_name, out_path in written:
-            zf.write(out_path, arcname=os.path.join("mods", MOD_NAME, out_name))
-    print(f"Packaged Vortex zip: {vortex_zip_path}")
+        readme_txt = build_readme_text(include_idle)
+        suffix = "-WithIdle" if include_idle else ""
+        # Release zip for Nexus Mods / Vortex / manual extract (mods/<MOD_NAME>/*.g1a)
+        release_zip = os.path.join(args.out_dir, f"{MOD_NAME}{suffix}-{MOD_VERSION}.zip")
+        with zipfile.ZipFile(release_zip, "w", zipfile.ZIP_DEFLATED) as zf:
+            for out_name, out_path in written:
+                zf.write(out_path, arcname=os.path.join("mods", MOD_NAME, out_name))
+            zf.writestr("README.txt", readme_txt)
+            if os.path.isfile(license_path):
+                zf.write(license_path, arcname="LICENSE.txt")
+        print(f"Packaged Nexus/Vortex zip: {release_zip}")
 
-    if args.install:
-        mods_dir = os.path.join(args.game_dir, "mods")
-        install_dir = os.path.join(mods_dir, MOD_NAME)
-        conflicts = check_mod_conflicts(mods_dir, {t for t, _, _, _ in swaps}, install_dir)
-        if conflicts:
-            print("[WARN] Conflicting files found in mods/:")
-            for c in conflicts:
-                print("  ", c)
-        if os.path.isdir(install_dir):
-            shutil.rmtree(install_dir)
-        shutil.copytree(mod_out_dir, install_dir)
-        print(f"Installed mod to: {install_dir}")
+        # LooseFileLoader-ready zip archive (for Nioh3ModManager)
+        lfl_zip = os.path.join(args.out_dir, f"{MOD_NAME}{suffix}_LFL.zip")
+        with zipfile.ZipFile(lfl_zip, "w", zipfile.ZIP_DEFLATED) as zf:
+            for out_name, out_path in written:
+                zf.write(out_path, arcname=os.path.join(MOD_NAME, out_name))
+        print(f"Packaged LFL zip: {lfl_zip}")
+
+        if install_this:
+            mods_dir = os.path.join(args.game_dir, "mods")
+            install_dir = os.path.join(mods_dir, MOD_NAME)
+            conflicts = check_mod_conflicts(mods_dir, {t for t, _, _, _ in swaps}, install_dir)
+            if conflicts:
+                print("[WARN] Conflicting files found in mods/:")
+                for c in conflicts:
+                    print("  ", c)
+            if os.path.isdir(install_dir):
+                shutil.rmtree(install_dir)
+            shutil.copytree(mod_out_dir, install_dir)
+            print(f"Installed mod to: {install_dir}")
+
+    if args.package_all:
+        print("\n--- Building Main Package (Movement Only) ---")
+        build_variant(include_idle=False, install_this=args.install and not args.include_idle)
+        print("\n--- Building Optional Package (With Standing Idle) ---")
+        build_variant(include_idle=True, install_this=args.install and args.include_idle)
+    else:
+        build_variant(include_idle=args.include_idle, install_this=args.install)
 
     return 0
 
