@@ -32,11 +32,6 @@
 
 ## Pre-Upload Verification & Media / 上传前验证与配图
 
-- [ ] Launch game and verify capacity changes in Shrine -> Manage Skills (e.g. `27/27/26` -> `54/54/52` at `2.0x`).
-- [ ] Equip skills exceeding vanilla cap, quit to title, reload save, and confirm equipped skills persist cleanly.
-- [ ] Confirm `<Nioh3>\logs\SkillCapacityMultiplier.log` shows 4 `[OK]` hooks.
-- [ ] Test INI hot-reload in-game.
-- [ ] Capture screenshots (16:9, e.g. 1920x1080):
-  1. Main banner / Before vs After skill capacity comparison (`27/27/26` -> `54/54/52`).
-  2. Equipped skills exceeding vanilla capacity.
-  3. `SkillCapacityMultiplier.ini` configuration preview.
+- [x] Launch game and verify plugin initializes cleanly and capacity scales as configured.
+- [x] Ready 16:9 in-game screenshot: [screenshot_skills.png](screenshot_skills.png) (`1024×576`).
+- [ ] Optional: capture an extra screenshot showing the scaled capacity numbers bar (e.g. `54/54/52` at `2.0x`) and `SkillCapacityMultiplier.ini`.

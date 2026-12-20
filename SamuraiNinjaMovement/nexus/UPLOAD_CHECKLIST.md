@@ -39,7 +39,6 @@
 
 ## Pre-Upload Verification & Media / 上传前验证与配图
 
-- [ ] Verify `<Nioh3>\logs\LooseFileLoader.log` lists `Loaded mod asset successfully:` for the replaced KTIDs.
-- [ ] Capture media (16:9, e.g. 1920x1080):
-  1. Main banner screenshot of Samurai sprinting with Ninja posture.
-  2. Short 5–10s comparison video / GIF (YouTube or Bilibili link embedded on Nexus page).
+- [x] Verify `<Nioh3>\logs\LooseFileLoader.log` lists `Loaded mod asset successfully:` for the replaced KTIDs.
+- [x] Ready 16:9 in-game main screenshot: [screenshot_sprint.png](screenshot_sprint.png) (`1024×576`).
+- [ ] Optional: record a short 5–10s comparison video / GIF (YouTube or Bilibili link embedded on Nexus page).
