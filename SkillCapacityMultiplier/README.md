@@ -5,8 +5,8 @@ A lightweight DLL plugin for **Nioh 3** (`NIOH3-Plugin-Loader`) that scales **Co
 
 ## Features / 功能特点
 
-- **Configurable Multiplier / 自由配置倍率**: Default `1.5x`; supports any decimal value (`0.1` ~ `100.0`) globally or per category (`Common`, `Samurai`, `Ninja`).  
-  默认 `1.5` 倍，支持全局或分别设置共通 / 武士 / 忍者倍率（范围 `0.1` ~ `100.0`）。
+- **Configurable Multiplier / 自由配置倍率**: Default `2.0x`; supports any decimal value (`0.1` ~ `100.0`) globally or per category (`Common`, `Samurai`, `Ninja`).  
+  默认 `2.0` 倍，支持全局或分别设置共通 / 武士 / 忍者倍率（范围 `0.1` ~ `100.0`）。
 - **Full Coverage / 全场景一致**: Hooks all 4 capacity calculation sites via unique AOB signatures (Skill Management UI, equip/unequip validation, status screen, preset preview, auto-equip).  
   通过唯一特征码（AOB）Hook 全部 4 处容量上限读取点，覆盖管理技能顶栏、装备校验、角色状态页、配置套装预览及自动装备判定。
 - **Hot Reload / 热重载配置**: Edit `SkillCapacityMultiplier.ini` while the game is running and reopen the Skill Management menu to apply immediately.  
@@ -31,7 +31,7 @@ A lightweight DLL plugin for **Nioh 3** (`NIOH3-Plugin-Loader`) that scales **Co
 
 | Option | Default | Description / 说明 |
 | --- | --- | --- |
-| `Multiplier` | `1.5` | Global skill capacity multiplier (`0.1` ~ `100.0`) / 全局技能容量倍率 |
+| `Multiplier` | `2.0` | Global skill capacity multiplier (`0.1` ~ `100.0`) / 全局技能容量倍率 |
 | `CommonMultiplier` | `0.0` | Common skill override (`<= 0` uses `Multiplier`) / 共通技能单独倍率 |
 | `SamuraiMultiplier` | `0.0` | Samurai skill override (`<= 0` uses `Multiplier`) / 武士技能单独倍率 |
 | `NinjaMultiplier` | `0.0` | Ninja skill override (`<= 0` uses `Multiplier`) / 忍者技能单独倍率 |

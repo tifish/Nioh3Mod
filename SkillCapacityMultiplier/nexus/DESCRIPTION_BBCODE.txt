@@ -1,11 +1,11 @@
 [size=5][b]Skill Capacity Multiplier / 技能容量倍率插件[/b][/size]
 
-A lightweight runtime DLL plugin for [b]Nioh 3[/b] that scales [b]Common / Samurai / Ninja[/b] skill capacity limits by any configurable multiplier ([b]1.5x[/b] by default), with hot-reload INI support and zero save-file modification.
-基于 NIOH3-Plugin-Loader 的《仁王3》轻量级运行时 DLL 插件，可自由放大神社「管理技能」中的[b]共通 / 武士 / 忍者[/b]技能容量上限（默认 [b]1.5 倍[/b]），支持运行中热重载，不改存档与原包。
+A lightweight runtime DLL plugin for [b]Nioh 3[/b] that scales [b]Common / Samurai / Ninja[/b] skill capacity limits by any configurable multiplier ([b]2.0x[/b] by default), with hot-reload INI support and zero save-file modification.
+基于 NIOH3-Plugin-Loader 的《仁王3》轻量级运行时 DLL 插件，可自由放大神社「管理技能」中的[b]共通 / 武士 / 忍者[/b]技能容量上限（默认 [b]2.0 倍[/b]），支持运行中热重载，不改存档与原包。
 
 [size=4][b]Features / 功能特点[/b][/size]
 [list]
-[*][b]Flexible Multiplier / 自由配置倍率[/b]: Default [code]1.5x[/code]; supports decimals ([code]0.1[/code] ~ [code]100.0[/code]) globally or independently for Common, Samurai, and Ninja skills. / 默认 1.5 倍，支持全局或分别配置共通、武士、忍者倍率。
+[*][b]Flexible Multiplier / 自由配置倍率[/b]: Default [code]2.0x[/code]; supports decimals ([code]0.1[/code] ~ [code]100.0[/code]) globally or independently for Common, Samurai, and Ninja skills. / 默认 2.0 倍，支持全局或分别配置共通、武士、忍者倍率。
 [*][b]Full UI & Gameplay Sync / 全场景同步[/b]: Hooks all 4 capacity calculation sites via unique AOB signatures (Skill Management header, equip/unequip validation, status screen, preset preview, auto-equip). / 通过唯一特征码 Hook 全部 4 处容量计算点，涵盖装备校验、管理技能界面、状态页、套装预览与自动装备。
 [*][b]Hot Reload / 运行中热重载[/b]: Edit [code]SkillCapacityMultiplier.ini[/code] while the game is running and reopen the Skill Management menu to apply immediately. / 游戏运行中修改 .ini 后重新打开技能管理界面即刻生效。
 [*][b]Save-Safe / 存档安全[/b]: Runtime return-value adjustment only. Removing the DLL restores vanilla capacity immediately. / 仅修改运行时返回值，卸载即可恢复原版容量。
@@ -27,7 +27,7 @@ A lightweight runtime DLL plugin for [b]Nioh 3[/b] that scales [b]Common / Samur
 [size=4][b]Configuration / 配置说明 (SkillCapacityMultiplier.ini)[/b][/size]
 [code]
 [SkillCapacity]
-Multiplier=1.5          ; Global multiplier (0.1 ~ 100.0) / 全局倍率
+Multiplier=2.0          ; Global multiplier (0.1 ~ 100.0) / 全局倍率
 CommonMultiplier=0.0    ; Common override (<= 0 uses Multiplier) / 共通单独倍率
 SamuraiMultiplier=0.0   ; Samurai override (<= 0 uses Multiplier) / 武士单独倍率
 NinjaMultiplier=0.0     ; Ninja override (<= 0 uses Multiplier) / 忍者单独倍率

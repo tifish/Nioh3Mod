@@ -24,7 +24,7 @@ enum class RoundingMode : int {
 };
 
 struct Config {
-    double globalMultiplier = 1.5;
+    double globalMultiplier = 2.0;
     double commonMultiplier = 0.0;
     double samuraiMultiplier = 0.0;
     double ninjaMultiplier = 0.0;
@@ -38,7 +38,7 @@ constexpr const char* kDefaultIniContent =
 R"([SkillCapacity]
 ; Global skill capacity multiplier (e.g. 1.5, 2.0, 3.0)
 ; 全局技能容量倍率（例如 1.5、2.0、3.0）
-Multiplier=1.5
+Multiplier=2.0
 
 ; Optional per-category override multipliers (<= 0 uses Multiplier above)
 ; 可选：按分类单独设置倍率（<= 0 表示沿用上方全局 Multiplier）
@@ -201,7 +201,7 @@ bool LoadConfigFromIni(bool logResult) {
         };
 
         if (key == "multiplier") {
-            next.globalMultiplier = std::clamp(parseDouble(1.5), 0.1, 100.0);
+            next.globalMultiplier = std::clamp(parseDouble(2.0), 0.1, 100.0);
         } else if (key == "commonmultiplier") {
             next.commonMultiplier = std::clamp(parseDouble(0.0), 0.0, 100.0);
         } else if (key == "samuraimultiplier") {

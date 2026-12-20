@@ -7,7 +7,7 @@ Open-source mods for **Nioh 3** (Steam / PC, tested on `v3.0.2.0`).
 
 | Mod | Type / 类型 | Summary / 简介 | Docs & Build / 文档与构建 |
 | --- | --- | --- | --- |
-| **SkillCapacityMultiplier** | DLL Plugin | Runtime skill capacity multiplier (`1.5x` default) with INI hot-reload / 运行时技能容量倍率插件（默认 `1.5` 倍，支持热重载） | [README](SkillCapacityMultiplier/README.md) · `python SkillCapacityMultiplier/build.py` |
+| **SkillCapacityMultiplier** | DLL Plugin | Runtime skill capacity multiplier (`2.0x` default) with INI hot-reload / 运行时技能容量倍率插件（默认 `2.0` 倍，支持热重载） | [README](SkillCapacityMultiplier/README.md) · `python SkillCapacityMultiplier/build.py` |
 | **SamuraiNinjaMovement** | Animation (`.g1a`) | Replaces Samurai sheathed locomotion with Ninja animations (optional standing idle) / 武士收刀移动动作替换为忍者动作（附可选待机站姿） | [README](SamuraiNinjaMovement/README.md) · `python SamuraiNinjaMovement/build.py --package-all` |
 
 ## Repository Structure / 目录结构
