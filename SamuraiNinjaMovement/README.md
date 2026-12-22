@@ -1,5 +1,7 @@
 # SamuraiNinjaMovement / 武士移动动作替换为忍者动作 (Nioh 3)
 
+- **Nexus Mods**: [Samurai Ninja Movement (#211)](https://www.nexusmods.com/nioh3/mods/211)
+
 Replaces **Samurai Style** sheathed walk, run, dash, and sprint animations with **Ninja Style** animations via **LooseFileLoader** (male & female). Combat stances with drawn weapons remain untouched to prevent weapon clipping.  
 通过 **LooseFileLoader** 将武士风格收刀状态下的走路、跑步、冲刺动作替换为忍者动作（同时覆盖男/女角色）。拔刀战斗架势保持原版，避免武器穿模。
 

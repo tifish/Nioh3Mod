@@ -1,5 +1,7 @@
 # SkillCapacityMultiplier / 技能容量倍率插件 (Nioh 3)
 
+- **Nexus Mods**: [Skill Capacity Multiplier (#210)](https://www.nexusmods.com/nioh3/mods/210)
+
 A lightweight DLL plugin for **Nioh 3** (`NIOH3-Plugin-Loader`) that scales **Common / Samurai / Ninja** skill capacity limits at runtime without modifying save files or game archives.  
 基于 `NIOH3-Plugin-Loader` 的《仁王3》轻量级 DLL 插件，在运行时按倍率动态放大神社「管理技能」中的 **共通 / 武士 / 忍者** 技能容量上限，不修改存档与游戏原包。
 
